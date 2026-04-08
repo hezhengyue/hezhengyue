@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人主页</title>
+	<link rel="icon" href="favicon.png" type="image/png">
+    <link rel="shortcut icon" href="favicon.png" type="image/png">
+    <!-- 防止主题闪烁的预置脚本 -->
+    <script>
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+    <style>
+        :root {
+            /* 🌙 暗色主题 (默认) */
+            --bg: #0b0c10;
+            --surface: #15171c;
+            --surface-hover: #1c1e26;
+            --border: #2a2d37;
+            --border-hover: #4a4f5c;
+            --text: #e6e6e8;
+            --text-secondary: #8a8f98;
+            --accent: #6366f1;
+            --soon: #f59e0b;
+            --shadow: rgba(0,0,0,0.25);
+            --status-bg: rgba(255,255,255,0.05);
+            --soon-bg: rgba(245, 158, 11, 0.15);
+            --transition: 0.25s ease;
+        }
+        [data-theme="light"] {
+            /* ☀️ 亮色主题 */
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --surface-hover: #f1f3f5;
+            --border: #e0e0e0;
+            --border-hover: #ced4da;
+            --text: #1a1a1a;
+            --text-secondary: #6c757d;
+            --accent: #4f46e5;
+            --soon: #d97706;
+            --shadow: rgba(0,0,0,0.08);
+            --status-bg: rgba(0,0,0,0.05);
+            --soon-bg: rgba(217, 119, 6, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { height: 100%; }
+        body {
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* 内容区域：垂直居中 */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+            padding: 20px 0;
+        }
+
+        /* 个人信息 */
+        .profile { text-align: center; margin-bottom: 32px; }
+        .avatar {
+            width: 88px; height: 88px; border-radius: 50%;
+            background: var(--surface); border: 2px solid var(--border);
+            margin: 0 auto 16px; display: grid; place-items: center;
+            font-size: 36px; transition: var(--transition);
+        }
+        .avatar:hover { transform: scale(1.05); border-color: var(--accent); }
+        h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+        .bio { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* 横排核心 */
+        .links {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .card {
+            position: relative;
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 24px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+        .card::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent), #818cf8);
+            opacity: 0; transition: var(--transition);
+        }
+        .card:hover {
+            background: var(--surface-hover);
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px var(--shadow);
+        }
+        .card:hover::before { opacity: 1; }
+
+        .card .icon { font-size: 2rem; line-height: 1; }
+        .card .name { 
+            font-weight: 500; font-size: 0.95rem; 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
+            width: 100%; 
+        }
+        .card .status {
+            font-size: 0.7rem; color: var(--text-secondary);
+            background: var(--status-bg); padding: 2px 8px; border-radius: 6px;
+        }
+
+        /* 开发中状态 */
+        .card.soon {
+            border-style: dashed; opacity: 0.7; pointer-events: none; cursor: not-allowed;
+        }
+        .card.soon::before { background: linear-gradient(90deg, var(--soon), #fbbf24); }
+        .card.soon:hover { transform: none; box-shadow: none; }
+        .card.soon .status { background: var(--soon-bg); color: var(--soon); }
+
+        /* 页脚贴底 */
+        footer {
+            width: 100%; max-width: 800px;
+            font-size: 0.8rem; color: var(--text-secondary);
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            transition: border-color 0.3s, color 0.3s;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* 主题切换按钮 */
+        #theme-toggle {
+            position: fixed; top: 20px; right: 20px;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: var(--surface); border: 1px solid var(--border);
+            color: var(--text); cursor: pointer;
+            display: grid; place-items: center; font-size: 1.2rem;
+            transition: var(--transition); z-index: 100;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        #theme-toggle:hover { transform: scale(1.1); border-color: var(--accent); }
+
+        /* 移动端适配 */
+        @media (max-width: 640px) {
+            .links { flex-wrap: wrap; gap: 12px; }
+            .card { flex: 1 1 45%; min-width: 140px; padding: 20px 10px; }
+            .card .name { font-size: 0.9rem; }
+            #theme-toggle { top: 12px; right: 12px; width: 38px; height: 38px; font-size: 1.1rem; }
+        }
+        @media (max-width: 380px) {
+            .links { flex-direction: column; align-items: stretch; }
+            .card {
+                flex-direction: row; justify-content: flex-start;
+                padding: 14px 16px; text-align: left;
+            }
+            .card .icon { margin-right: 12px; font-size: 1.5rem; }
+            .card .name { flex: 1; white-space: normal; }
+            .card::before { width: 3px; height: 100%; right: auto; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 主题切换按钮 -->
+    <button id="theme-toggle" aria-label="切换主题">🌙</button>
+
+    <main class="content">
+        <header class="profile">
+            <div class="avatar"><img src="avatar.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
+            <h1>正月</h1>
+            <p class="bio">小白 AI 使用者· 创作者 · 持续建设中</p>
+        </header>
+
+        <nav class="links">
+            <a href="https://tools.hezhengyue.com" class="card" target="_blank">
+                <span class="icon">🛠️</span>
+                <span class="name">工具网站</span>
+                <span class="status">在线</span>
+            </a>
+		    <a href="#" class="card soon">
+                <span class="icon">📝</span>
+                <span class="name">博客网站</span>
+                <span class="status">🔒 开发中</span>
+            </a>
+            <a href="#" class="card soon">
+                <span class="icon">🖼️</span>
+                <span class="name">图片网站</span>
+                <span class="status">🔒 开发中</span>
+            </a>
+            <a href="#" class="card soon">
+                <span class="icon">🔌</span>
+                <span class="name">API 网站</span>
+                <span class="status">🔒 开发中</span>
+            </a>
+        </nav>
+    </main>
+
+    <footer>
+    © 2026 hezhengyue&nbsp;<a class="beian" href="https://beian.miit.gov.cn/" rel="external nofollow" target="_blank" title="备案号">蜀ICP备2022028666号</a>
+</footer>
+
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const btn = document.getElementById('theme-toggle');
+            
+            // 初始化：优先读取本地存储 → 其次跟随系统 → 默认暗色
+            const saved = localStorage.getItem('theme');
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const current = saved || (systemDark ? 'dark' : 'light');
+            
+            root.setAttribute('data-theme', current);
+            btn.textContent = current === 'dark' ? '☀️' : '🌙';
+
+            // 切换逻辑
+            btn.addEventListener('click', () => {
+                const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                btn.textContent = next === 'dark' ? '☀️' : '🌙';
+            });
+
+            // 监听系统主题变化
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+                if (!localStorage.getItem('theme')) {
+                    const newTheme = e.matches ? 'dark' : 'light';
+                    root.setAttribute('data-theme', newTheme);
+                    btn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
